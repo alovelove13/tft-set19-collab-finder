@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set 19 Collab Finder - Illaoi Seraphine</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", "Leelawadee UI", Tahoma, sans-serif; background: #1d1e20; color: #e6e6e6; }
+  header { padding: 16px 24px; background: #2a2c30; border-bottom: 1px solid #3a3d43; }
+  header h1 { margin: 0; font-size: 20px; }
+  header p { margin: 4px 0 0; color: #9aa0a6; font-size: 13px; }
+  main { display: grid; grid-template-columns: minmax(320px, 1fr) minmax(320px, 1fr); gap: 20px; padding: 20px 24px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  section { background: #26282c; border: 1px solid #3a3d43; border-radius: 10px; padding: 16px; }
+  h2 { margin: 0 0 12px; font-size: 16px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+  .unit { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; border: 2px solid transparent; border-radius: 8px; background: #2f3237; cursor: pointer; user-select: none; font-size: 12px; text-align: center; }
+  .unit img { width: 56px; height: 56px; border-radius: 6px; }
+  .unit.selected { border-color: #f4c542; background: #3d3a24; }
+  .unit.dim { opacity: 0.35; }
+  .unit .fallback { width: 56px; height: 56px; display: none; align-items: center; justify-content: center; background: #444; border-radius: 6px; font-size: 10px; }
+  .toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+  #search { flex: 1; min-width: 180px; background: #2f3237; color: #e6e6e6; border: 1px solid #4a4e56; border-radius: 6px; padding: 6px 10px; font-size: 13px; }
+  .costGroup { margin-bottom: 12px; }
+  .costLabel { font-size: 13px; color: #f4c542; font-weight: 600; margin-bottom: 6px; }
+  .costGroup .grid { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
+  .unit.hidden { display: none; }
+  button { background: #3a3d43; color: #e6e6e6; border: 1px solid #4a4e56; border-radius: 6px; padding: 6px 12px; cursor: pointer; font-size: 13px; }
+  button:hover { background: #4a4e56; }
+  button.active { background: #f4c542; color: #1d1e20; border-color: #f4c542; font-weight: 600; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; min-height: 28px; }
+  .chip { background: #3d3a24; border: 1px solid #f4c542; border-radius: 14px; padding: 3px 10px; font-size: 12px; }
+  .status { padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; font-size: 14px; }
+  .status.ok { background: #1f3a26; border: 1px solid #3c8d52; }
+  .status.predict { background: #2e2b1c; border: 1px solid #b8962e; }
+  .status.none { background: #3a1f1f; border: 1px solid #a14444; }
+  .status.idle { background: #2a2c30; border: 1px solid #3a3d43; color: #9aa0a6; }
+  .cands { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+  .cand { text-align: left; padding: 8px 10px; }
+  .cand small { color: #9aa0a6; display: block; margin-top: 2px; font-size: 11px; }
+  .board { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 12px; }
+  .board .unit { width: 92px; }
+  .label { font-size: 13px; color: #9aa0a6; margin: 10px 0 4px; }
+  .label.new { color: #f4c542; font-weight: 600; }
+  .traits { display: flex; flex-wrap: wrap; gap: 6px; }
+  .trait { background: #2f3237; border-radius: 6px; padding: 4px 8px; font-size: 12px; }
+  .note { color: #9aa0a6; font-size: 12px; margin-top: 10px; }
+  .copyCode { margin-top: 12px; }
+  .copyBtn { background: #2f3237; color: #e6e6e6; border: 1px solid #3a3d43; border-radius: 6px; padding: 6px 12px; font-size: 13px; cursor: pointer; }
+  .copyBtn:hover { border-color: #5a5f68; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Set 19 Collab Finder — Illaoi Seraphine</h1>
+  <p>ติ๊กตัว Collab ที่เห็นบนบอร์ด ระบบจะทายชุดให้ทีละตัว</p>
+</header>
+<main>
+  <section>
+    <h2>1. เลือกตัว Collab</h2>
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="พิมพ์ชื่อตัว แล้วกด Enter" autocomplete="off">
+      <button id="clear">ล้างการเลือก</button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div id="units"></div>
+  </section>
+
+  <section>
+    <h2>2. ผลลัพธ์</h2>
+    <div class="toolbar">
+      <button data-lv="6" class="lvBtn active">Lv.6</button>
+      <button data-lv="7" class="lvBtn">Lv.7</button>
+      <button data-lv="8" class="lvBtn">Lv.8</button>
+      <button data-lv="9" class="lvBtn">Lv.9</button>
+    </div>
+    <div id="result"></div>
+  </section>
+</main>
+
+<script src="data.js"></script>
+<script src="team_code.js"></script>
+<script>
+  const slug = name => name.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const iconSrc = name => `icons/${slug(name)}.png`;
+  const allUnits = [...new Set(SET19_COMPS.flatMap(c => c.collab))].sort((a, b) => a.localeCompare(b));
+  const UNIT_COST = {
+    "Ahri": 4, "Amumu": 3, "Aurora": 4, "Bard": 3, "Braum": 3, "Briar": 3, "Camille": 2, "Dr. Mundo": 5,
+    "Draven": 3, "Elise": 1, "Evelynn": 3, "Ezreal": 2, "Galio": 3, "Garen": 4, "Gnar": 1, "Gragas": 2,
+    "Graves": 4, "Illaoi": 2, "Jhin": 4, "Jinx": 4, "Karthus": 2, "Katarina": 1, "Kayn": 1, "Kennen": 1,
+    "K'Sante": 3, "Lillia": 1, "Locke": 4, "Lux": 2, "Malzahar": 3, "Mel": 4, "Miss Fortune": 5, "Nasus": 2,
+    "Nunu & Willump": 5, "Qiyana": 2, "Rell": 5, "Renata Glasc": 2, "Renekton": 2, "Senna": 3, "Sett": 1,
+    "Shyvana": 4, "Syndra": 3, "Taric": 1, "Tibbers": 3, "Twisted Fate": 5, "Varus": 1, "Vayne": 4, "Vi": 5,
+    "Vladimir": 5, "Xayah": 4, "Yone": 4, "Yorick": 4, "Yunara": 1, "Yuumi": 4, "Zeri": 5, "Zoe": 1
+  };
+  const selected = new Set();
+  let level = 6;
+  let query = '';
+
+  function unitEl(name, extraClass = '') {
+    const div = document.createElement('div');
+    div.className = `unit ${extraClass}`.trim();
+    div.innerHTML = `<img src="${iconSrc(name)}" alt="${name}"><div class="fallback">${name}</div><span>${name}</span>`;
+    const img = div.querySelector('img');
+    img.onerror = () => { img.style.display = 'none'; div.querySelector('.fallback').style.display = 'flex'; };
+    return div;
+  }
+
+  function candidates() {
+    if (selected.size === 0) return [];
+    return SET19_COMPS.filter(c => [...selected].every(n => c.collab.includes(n)));
+  }
+
+  function exactMatch(list) {
+    return list.find(c => c.collab.length === selected.size && c.collab.every(n => selected.has(n))) || null;
+  }
+
+  function visibleUnits() {
+    const q = query.trim().toLowerCase();
+    return allUnits.filter(n => !q || n.toLowerCase().includes(q));
+  }
+
+  function renderUnits() {
+    const box = document.getElementById('units');
+    const cands = candidates();
+    const possible = new Set(cands.flatMap(c => c.collab));
+    const shown = new Set(visibleUnits());
+    box.innerHTML = '';
+    [1, 2, 3, 4, 5].forEach(cost => {
+      const names = allUnits.filter(n => UNIT_COST[n] === cost);
+      const group = document.createElement('div');
+      group.className = 'costGroup';
+      const label = document.createElement('div');
+      label.className = 'costLabel';
+      label.textContent = `${cost} บาท`;
+      group.appendChild(label);
+      const grid = document.createElement('div');
+      grid.className = 'grid';
+      names.forEach(name => {
+        const cls = [selected.has(name) ? 'selected' : '', selected.size && !possible.has(name) ? 'dim' : '', shown.has(name) ? '' : 'hidden'].join(' ');
+        const el = unitEl(name, cls);
+        el.onclick = () => {
+          selected.has(name) ? selected.delete(name) : selected.add(name);
+          render();
+        };
+        grid.appendChild(el);
+      });
+      group.appendChild(grid);
+      box.appendChild(group);
+    });
+  }
+
+  function renderChips() {
+    const box = document.getElementById('chips');
+    box.innerHTML = [...selected].map(n => `<span class="chip">${n}</span>`).join('');
+  }
+
+  function boardBlock(title, names, isNew) {
+    const wrap = document.createElement('div');
+    const label = document.createElement('div');
+    label.className = `label ${isNew ? 'new' : ''}`;
+    label.textContent = title;
+    wrap.appendChild(label);
+    const board = document.createElement('div');
+    board.className = 'board';
+    names.forEach(n => board.appendChild(unitEl(n)));
+    wrap.appendChild(board);
+    return wrap;
+  }
+
+  function copyCodeBlock(c, units) {
+    const wrap = document.createElement('div');
+    wrap.className = 'copyCode';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'copyBtn';
+    btn.textContent = 'Copy team code';
+    btn.onclick = async () => {
+      const code = buildTeamCode(units);
+      if (!code) { btn.textContent = 'ไม่พบรหัสตัวละคร'; return; }
+      try {
+        await navigator.clipboard.writeText(code);
+      } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = code;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      btn.textContent = '✓ COPIED';
+      setTimeout(() => { btn.textContent = 'Copy team code'; }, 1500);
+    };
+    wrap.appendChild(btn);
+    return wrap;
+  }
+
+  function renderComp(c) {
+    const box = document.createElement('div');
+    box.appendChild(boardBlock(`Lv.6 ตัวหลัก`, c.lv6.main, false));
+    box.appendChild(boardBlock(`Lv.6 ตัวเสริม`, c.lv6.add, false));
+
+    const traitsTitle = document.createElement('div');
+    traitsTitle.className = 'label';
+    traitsTitle.textContent = level === 6 ? 'Trait Lv.6' : 'Trait Lv.9';
+    box.appendChild(traitsTitle);
+    const traitsBox = document.createElement('div');
+    traitsBox.className = 'traits';
+    (level === 6 ? c.lv6.traits : c.traits9).forEach(t => {
+      const s = document.createElement('span');
+      s.className = 'trait';
+      s.textContent = t;
+      traitsBox.appendChild(s);
+    });
+    box.appendChild(traitsBox);
+
+    if (level >= 7) box.appendChild(boardBlock('+ Lv.7', [c.lv7], true));
+    if (level >= 8) box.appendChild(boardBlock('+ Lv.8', [c.lv8], true));
+    if (level >= 9) box.appendChild(boardBlock('+ Lv.9', [c.lv9], true));
+
+    const teamUnits = [c.lv6.main, c.lv6.add].flat();
+    box.appendChild(copyCodeBlock(c, teamUnits));
+
+    if (level > 6) {
+      const note = document.createElement('div');
+      note.className = 'note';
+      note.textContent = 'ข้อมูล trait ในรูปแสดงเฉพาะตอน Lv.9 จึงใช้ trait Lv.9 สำหรับ Lv.7–9';
+      box.appendChild(note);
+    }
+    return box;
+  }
+
+  function renderResult() {
+    const box = document.getElementById('result');
+    box.innerHTML = '';
+    const status = document.createElement('div');
+    if (selected.size === 0) {
+      status.className = 'status idle';
+      status.textContent = 'ยังไม่ได้เลือกตัว ติ๊กตัว Collab ทางซ้ายเพื่อเริ่มทาย';
+      box.appendChild(status);
+      return;
+    }
+    const cands = candidates();
+    if (cands.length === 0) {
+      status.className = 'status none';
+      status.textContent = 'ไม่มีชุดใดตรงกับตัวที่เลือก ตรวจสอบว่าติ๊กถูกหรือไม่';
+      box.appendChild(status);
+      return;
+    }
+    const exact = exactMatch(cands);
+    if (exact) {
+      status.className = 'status ok';
+      status.textContent = `ตรงชุด กลุ่ม ${exact.id} (ครบ ${exact.collab.length} ตัว)`;
+      box.appendChild(status);
+      box.appendChild(renderComp(exact));
+      return;
+    }
+    if (cands.length === 1) {
+      const c = cands[0];
+      status.className = 'status predict';
+      status.textContent = `ทายว่าเป็นกลุ่ม ${c.id} (ยังเลือกไม่ครบ ${c.collab.length} ตัว)`;
+      box.appendChild(status);
+      box.appendChild(renderComp(c));
+      return;
+    }
+    status.className = 'status predict';
+    status.textContent = `เป็นไปได้ ${cands.length} กลุ่ม ติ๊กตัวต่อไปเพื่อให้แคบลง`;
+    box.appendChild(status);
+    const list = document.createElement('div');
+    list.className = 'cands';
+    cands.forEach(c => {
+      const b = document.createElement('div');
+      b.className = 'status idle cand';
+      b.innerHTML = `กลุ่ม ${c.id}<small>${c.collab.join(', ')}</small>`;
+      list.appendChild(b);
+    });
+    box.appendChild(list);
+  }
+
+  function render() {
+    renderUnits();
+    renderChips();
+    renderResult();
+  }
+
+  const searchInput = document.getElementById('search');
+  searchInput.oninput = () => { query = searchInput.value; renderUnits(); };
+  searchInput.onkeydown = e => {
+    if (e.key !== 'Enter') return;
+    const pick = visibleUnits().find(n => !selected.has(n));
+    if (!pick) return;
+    selected.add(pick);
+    query = '';
+    searchInput.value = '';
+    render();
+  };
+
+  document.getElementById('clear').onclick = () => { selected.clear(); render(); };
+  document.querySelectorAll('.lvBtn').forEach(btn => {
+    btn.onclick = () => {
+      level = Number(btn.dataset.lv);
+      document.querySelectorAll('.lvBtn').forEach(b => b.classList.toggle('active', b === btn));
+      renderResult();
+    };
+  });
+
+  render();
+</script>
+</body>
+</html>
