@@ -220,6 +220,9 @@
     if (level >= 9) box.appendChild(boardBlock('+ Lv.9', [c.lv9], true));
 
     const teamUnits = [c.lv6.main, c.lv6.add].flat();
+    if (level >= 7) teamUnits.push(c.lv7);
+    if (level >= 8) teamUnits.push(c.lv8);
+    if (level >= 9) teamUnits.push(c.lv9);
     box.appendChild(copyCodeBlock(c, teamUnits));
 
     if (level > 6) {
